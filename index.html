@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift Creator 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose:       #e05577;
+  --rose-deep:  #8b1a28;
+  --rose-light: #ff8fa3;
+  --blush:      #ffe4ec;
+  --cream:      #fff8f2;
+  --gold:       #c9a96e;
+  --dark:       #2a0d14;
+  --mid:        #6d2535;
+  --white:      #ffffff;
+  --border:     #f5c0cc;
+  --shadow:     rgba(139,26,40,0.14);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: linear-gradient(135deg, #ffe4ec 0%, #ffd0da 50%, #ffc2cc 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px 80px;
+  overflow-x: hidden;
+  position: relative;
+}
+
+#hearts-bg {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.heart-float {
+  position: absolute; bottom: -80px; opacity: 0;
+  user-select: none; animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.45; }
+  90%  { opacity: 0.25; }
+  100% { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+}
+
+.wrapper { position: relative; z-index: 10; width: 100%; max-width: 560px; }
+
+.card {
+  background: var(--white);
+  border-radius: 28px;
+  box-shadow: 0 10px 60px var(--shadow), 0 2px 18px rgba(224,85,119,0.08);
+  padding: 50px 46px 46px;
+  animation: cardIn 0.7s cubic-bezier(0.22,1,0.36,1) both;
+  border: 1px solid rgba(224,85,119,0.1);
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-header { text-align: center; margin-bottom: 38px; }
+.logo-icon {
+  font-size: 2.6rem; display: block; margin-bottom: 10px;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.13); }
+}
+.card-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.1rem; color: var(--rose-deep); letter-spacing: -0.3px;
+}
+.card-subtitle { color: var(--mid); font-size: 0.9rem; margin-top: 6px; font-weight: 300; opacity: 0.85; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 0.72rem; font-weight: 700; color: var(--rose-deep);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+input, textarea {
+  font-family: 'Lato', sans-serif; font-size: 0.94rem; color: var(--dark);
+  background: var(--blush); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 13px 16px; outline: none;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s; width: 100%;
+}
+input::placeholder, textarea::placeholder { color: #c49aa4; }
+input:focus, textarea:focus {
+  border-color: var(--rose); background: var(--white);
+  box-shadow: 0 0 0 4px rgba(224,85,119,0.12);
+}
+textarea { resize: vertical; min-height: 120px; line-height: 1.65; }
+
+.btn-generate {
+  margin-top: 26px; width: 100%; padding: 17px;
+  font-family: 'Lato', sans-serif; font-size: 1rem; font-weight: 700;
+  letter-spacing: 0.05em; color: var(--white);
+  background: linear-gradient(135deg, #e05577 0%, #8b1a28 100%);
+  border: none; border-radius: 14px; cursor: pointer;
+  position: relative; overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 6px 24px rgba(139,26,40,0.36);
+}
+.btn-generate::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, #f0668a 0%, #a12233 100%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.btn-generate:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(139,26,40,0.45); }
+.btn-generate:hover::after { opacity: 1; }
+.btn-generate:active { transform: translateY(0); }
+.btn-generate span { position: relative; z-index: 1; }
+
+.result-section {
+  display: none; margin-top: 34px; padding-top: 34px;
+  border-top: 1.5px dashed var(--border);
+  animation: fadeUp 0.5s ease both;
+}
+.result-section.visible { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.result-title {
+  font-family: 'DM Serif Display', serif; font-size: 1.15rem;
+  color: var(--rose-deep); text-align: center; margin-bottom: 24px;
+}
+
+
+
+/* Auto link */
+.auto-link-box {
+  background: #fff6f8; border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 16px 18px;
+}
+.auto-link-title {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--mid); display: block; margin-bottom: 6px;
+}
+.auto-link-desc { font-size: 0.78rem; color: var(--mid); line-height: 1.55; margin-bottom: 10px; }
+.auto-link-text {
+  font-size: 0.74rem; font-family: monospace; color: var(--rose-deep);
+  background: var(--blush); border-radius: 8px; padding: 9px 12px;
+  word-break: break-all; line-height: 1.5; display: block; border: 1px solid var(--border);
+}
+.btn-copy-auto {
+  margin-top: 10px; padding: 8px 18px; font-size: 0.78rem;
+  font-family: 'Lato', sans-serif; font-weight: 700;
+  background: var(--rose); color: white; border: none;
+  border-radius: 8px; cursor: pointer; transition: background 0.2s;
+}
+.btn-copy-auto:hover { background: var(--rose-deep); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--dark); color: white; padding: 12px 24px;
+  border-radius: 50px; font-size: 0.86rem; opacity: 0;
+  transition: all 0.3s; z-index: 9999; pointer-events: none;
+  white-space: nowrap; font-family: 'Lato', sans-serif;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 520px) {
+  .card { padding: 36px 22px 28px; border-radius: 22px; }
+  .card-title { font-size: 1.75rem; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.full { grid-column: 1; }
+}
+</style>
+</head>
+<body>
+
+<div id="hearts-bg"></div>
+
+<div class="wrapper">
+  <div class="card">
+
+    <div class="card-header">
+      <span class="logo-icon">💝</span>
+      <h1 class="card-title">Gift Creator</h1>
+      <p class="card-subtitle">Create a special message for someone you love</p>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Their Name</label>
+        <input type="text" id="receiverName" placeholder="Their Name">
+      </div>
+      <div class="form-group full">
+        <label>Tagline</label>
+        <input type="text" id="tagline" placeholder="e.g. My favourite person">
+      </div>
+      <div class="form-group full">
+        <label>Special Message</label>
+        <textarea id="customMessage" placeholder="Write your heartfelt message here… ❤️"></textarea>
+      </div>
+    </div>
+
+    <button class="btn-generate" onclick="generateGift()">
+      <span>✨ Generate Gift</span>
+    </button>
+
+    <!-- Result -->
+    <div class="result-section" id="resultSection">
+
+      <p class="result-title">Your gift is ready! 🎁</p>
+
+
+
+      <!-- Auto-generated link -->
+      <div class="auto-link-box">
+        <span class="auto-link-title">💡 Share Link</span>
+        <p class="auto-link-desc">
+          Copy this link and share it with your special person 💌
+        </p>
+        <span class="auto-link-text" id="autoLinkText">—</span>
+        <br>
+        <button class="btn-copy-auto" onclick="copyAutoLink()">Copy Link</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── Floating Hearts ── */
+(function() {
+  const c = document.getElementById('hearts-bg');
+  const e = ['♥','💕','💗','🌹','💖','🌸','💝','✨'];
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement('div');
+    el.className   = 'heart-float';
+    el.textContent = e[i % e.length];
+    el.style.left              = Math.random() * 100 + '%';
+    el.style.fontSize          = (0.7 + Math.random() * 1.5) + 'rem';
+    el.style.animationDuration = (6 + Math.random() * 10) + 's';
+    el.style.animationDelay    = (Math.random() * 10) + 's';
+    c.appendChild(el);
+  }
+})();
+
+/* ── Copy link ── */
+function copyAutoLink() {
+  const val = document.getElementById('autoLinkText').textContent.trim();
+  if (!val || val === '—') { showToast('Generate a gift first!'); return; }
+  navigator.clipboard.writeText(val)
+    .then(() => showToast('🔗 Link copied!'))
+    .catch(() => {
+      const t = document.createElement('textarea');
+      t.value = val; document.body.appendChild(t);
+      t.select(); document.execCommand('copy');
+      document.body.removeChild(t);
+      showToast('🔗 Link copied!');
+    });
+}
+
+/* ── Generate ── */
+function generateGift() {
+  const receiver = document.getElementById('receiverName').value.trim();
+  const tag      = document.getElementById('tagline').value.trim();
+  const msg      = document.getElementById('customMessage').value.trim();
+
+  if (!receiver) { showToast('💕 Please enter their name'); return; }
+  if (!msg)      { showToast('💕 Please write a message'); return; }
+
+  /* Build link pointing to root of site (index.html on Vercel) */
+  const params   = new URLSearchParams({ name: receiver, tag, msg });
+  const autoLink = 'https://vale-pied.vercel.app/?' + params.toString();
+  document.getElementById('autoLinkText').textContent = autoLink;
+
+  /* Show result */
+  const rs = document.getElementById('resultSection');
+  rs.classList.add('visible');
+  rs.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  showToast('🎁 Gift generated! Copy the link below.');
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
